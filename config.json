@@ -1,0 +1,13 @@
+{
+  "output_dir": "D:/download/universal",
+  "max_concurrent": 2,
+  "default_quality": 720,
+  "retry_attempts": 3,
+  "hotkey": "ctrl+shift",
+  "browser_for_cookies": "firefox",
+  "enable_hanime": true,
+  "queue_persistence": true,
+  "download_timeout": 3600,
+  "speed_limit": "",
+  "segments_concurrent": 5
+}
