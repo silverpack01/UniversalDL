@@ -303,10 +303,17 @@ def run_ytdlp_download(url, status_callback=None, cancel_event=None):
     # Pre-extract total size for aria2c progress monitoring
     _expected_total = 0
     _expected_title = ""
+
+    def _qf():
+        q = config.default_quality
+        if q and q < 2160:
+            return f"best[height<={q}]/best"
+        return "best"
+
     try:
         with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "logger": ytdlp_logger,
                                "remote_components": ["ejs:github"],
-                               "format": "best", "skip_download": True}) as _ydl:
+                               "format": _qf(), "skip_download": True}) as _ydl:
             _info = _ydl.extract_info(url, download=False)
         if isinstance(_info, dict):
             if _info.get("_type") == "playlist" and _info.get("entries"):
@@ -478,32 +485,34 @@ def run_ytdlp_download(url, status_callback=None, cancel_event=None):
 
     try:
         if use_aria2c:
-            r = attempt(build_base_opts("best", with_aria2c=True), "aria2c + Cookies")
+            f = _qf()
+            r = attempt(build_base_opts(f, with_aria2c=True), "aria2c + Cookies")
             if r is True:
                 return True
-            r5 = attempt(build_base_opts("best", use_cookies=False, with_aria2c=True), "aria2c No-Cookies")
+            r5 = attempt(build_base_opts(f, use_cookies=False, with_aria2c=True), "aria2c No-Cookies")
             if r5 is True:
                 return True
         bare = {
             "outtmpl": str(dl_temp_dir / "%(id)s.%(ext)s"),
             "no_playlist": True, "retries": config.retry_attempts,
             "fragment_retries": 2, "continuedl": True, "logger": ytdlp_logger,
-            "format": "best", "abort_on_error": False,
+            "format": _qf(), "abort_on_error": False,
             "remote_components": ["ejs:github"],
         }
         bare["progress_hooks"] = [progress_hook]
         r6 = attempt(bare, "Bare")
         if r6 is True:
             return True
-        r = attempt(build_base_opts("best", with_impersonate=True), "Impersonate + Cookies")
+        f = _qf()
+        r = attempt(build_base_opts(f, with_impersonate=True), "Impersonate + Cookies")
         if r is True:
             return True
         if r == "NSIG":
-            r3 = attempt(build_base_opts("best[ext=mp4]/best", client_override="tv",
+            r3 = attempt(build_base_opts(f"{f}[ext=mp4]/{f}", client_override="tv",
                                          with_impersonate=False), "TV Client")
             if r3 is True:
                 return True
-            r4 = attempt(build_base_opts("best[ext=mp4]/best", use_cookies=False,
+            r4 = attempt(build_base_opts(f"{f}[ext=mp4]/{f}", use_cookies=False,
                                          client_override="ios", with_impersonate=False), "iOS Client")
             if r4 is True:
                 return True
@@ -702,12 +711,13 @@ def download_pornhub(url, status_callback=None, cancel_event=None):
     base = video_url.rsplit('/', 1)[0]
     best_line = None
     best_res = 0
+    target = min(config.default_quality, 2160)
     for line in content.splitlines():
         if line.startswith('#EXT-X-STREAM-INF'):
             res_match = re.search(r'RESOLUTION=(\d+)x(\d+)', line)
             if res_match:
                 h = int(res_match.group(2))
-                if h > best_res:
+                if h <= target and h > best_res:
                     best_res = h
         elif line.startswith('http') and best_res > 0:
             best_line = line
