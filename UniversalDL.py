@@ -260,19 +260,40 @@ class HanimeVideo:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
             "Accept": "application/json",
         }
-        r = req_lib.get(f"https://hanime.tv/api/v8/video?id={slug}", headers=headers, timeout=15)
-        r.raise_for_status()
-        return HanimeVideo(r.json())
+        api_bases = [
+            "https://guest.freeanimehentai.net",
+            "https://cached.freeanimehentai.net",
+            "https://hanime.tv",
+        ]
+        ids_to_try = [slug]
+        try:
+            page = req_lib.get(f"https://hanime.tv/videos/hentai/{slug}", headers=headers, timeout=15)
+            if page.status_code == 200:
+                m = re.search(r'"video_id"\s*:\s*(\d+)', page.text)
+                if m and m.group(1) != slug:
+                    ids_to_try.insert(0, m.group(1))
+        except Exception:
+            pass
+        for base in api_bases:
+            for vid_id in ids_to_try:
+                try:
+                    r = req_lib.get(f"{base}/api/v8/video?id={vid_id}", headers=headers, timeout=15)
+                    if r.status_code == 200:
+                        return HanimeVideo(r.json())
+                except Exception:
+                    continue
+        msg = f"Hanime API unreachable (tried {len(api_bases)} endpoints with {len(ids_to_try)} ids)"
+        raise Exception(msg)
 
     def get_best_source(self, max_res=1080):
         best, best_h = None, 0
         for data in self.sources.values():
-            h = data.get("height", 0)
+            h = int(data.get("height", 0))
             if h <= max_res and h > best_h:
                 best, best_h = data["url"], h
         if not best and self.sources:
             for data in self.sources.values():
-                h = data.get("height", 0)
+                h = int(data.get("height", 0))
                 if h > best_h:
                     best, best_h = data["url"], h
         return best
@@ -539,38 +560,37 @@ def hanime_download(url, status_callback=None, cancel_event=None):
                 return False
             if status_callback:
                 status_callback("Fetching video info...", 5)
-            video = HanimeVideo.from_slug(slug)
-            source = None
-            for quality in [config.default_quality, 720, 480, 360]:
-                source = video.get_best_source(quality)
-                if source:
-                    if status_callback:
-                        status_callback(f"Found {quality}p source", 10)
-                    break
-            if not source:
-                if status_callback:
-                    status_callback("No source found", 0)
-                return False
-            filename = OUTPUT_DIR / f"{video.slug}.mp4"
-            ydl_opts = {
-                "outtmpl": str(filename), "retries": 10, "fragment_retries": 10,
-                "concurrent_fragments": config.segments_concurrent, "continuedl": True, "quiet": False,
-                "noprogress": False, "hls_use_mpegts": True, "logger": ytdlp_logger,
-                "impersonate": ImpersonateTarget.from_str(config.impersonate_target),
-            }
-            def hook(d):
-                if cancel_event and cancel_event.is_set():
-                    raise Exception("CANCELLED_BY_USER")
-                if status_callback and d["status"] == "downloading":
-                    total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
-                    dl    = d.get("downloaded_bytes", 0)
-                    pct   = (dl / total * 100) if total > 0 else 0
-                    status_callback(f"Downloading {video.title}", 10 + pct * 0.85)
-            ydl_opts["progress_hooks"] = [hook]
+            headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+            r = req_lib.get(f"https://guest.freeanimehentai.net/api/v8/video?id={slug}", headers=headers, timeout=15)
+            if r.status_code != 200:
+                raise Exception(f"API returned {r.status_code}")
+            data = r.json()
+            dl_url = data.get("dl_url", "")
+            if not dl_url:
+                raise Exception("No dl_url in API response")
+            video_title = data.get("hentai_video", {}).get("name", slug)
             if status_callback:
-                status_callback(f"Downloading: {video.title}", 15)
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([source])
+                status_callback(f"Downloading {video_title} from pixeldrain...", 10)
+            file_id = dl_url.rstrip("/").rsplit("/", 1)[-1]
+            api_url = f"https://pixeldrain.com/api/file/{file_id}"
+            r2 = req_lib.get(api_url, headers=headers, stream=True, timeout=60)
+            if r2.status_code != 200:
+                raise Exception(f"Pixeldrain API returned {r2.status_code}")
+            total_size = int(r2.headers.get("content-length", 0))
+            fname = r2.headers.get("x-file-name", f"{slug}.mp4")
+            out = OUTPUT_DIR / re.sub(r'[\\/*?:"<>|]', "_", fname)
+            dl = 0
+            with open(out, "wb") as f:
+                for chunk in r2.iter_content(8192):
+                    if cancel_event and cancel_event.is_set():
+                        raise Exception("CANCELLED_BY_USER")
+                    if chunk:
+                        f.write(chunk)
+                        dl += len(chunk)
+                        if total_size and status_callback:
+                            pct = int(dl / total_size * 100)
+                            status_callback(f"Pixeldrain: {video_title} [{pct}%]", pct)
+            log(f"Pixeldrain download complete: {out}")
             if status_callback:
                 status_callback("Complete", 100)
             return True
@@ -582,8 +602,9 @@ def hanime_download(url, status_callback=None, cancel_event=None):
                 status_callback(f"Error: {str(e)[:50]}", 0)
         if attempt_num < config.retry_attempts - 1:
             time.sleep(2 ** attempt_num)
+    log_error("ALL HANIME DOWNLOAD METHODS FAILED")
     if status_callback:
-        status_callback("Failed after retries", 0)
+        status_callback("Failed - check logs", -1)
     return False
 
 def _set_dark_title_bar(widget):

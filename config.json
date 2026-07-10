@@ -1,7 +1,7 @@
 {
-  "output_dir": "D:/download/universal",
+  "output_dir": "D:/download/Hentai",
   "max_concurrent": 2,
-  "default_quality": 720,
+  "default_quality": 480,
   "retry_attempts": 3,
   "hotkey": "ctrl+shift",
   "browser_for_cookies": "firefox",
