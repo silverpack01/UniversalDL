@@ -1,65 +1,160 @@
+# UniversalDL 2.1
 
-# Universal Downloader
+A Windows desktop video downloader with a native window and a local HTML/JS
+interface. It downloads from YouTube, Instagram, generic pages, direct files
+and HLS links, then **remuxes every result to a normal MP4 and verifies that
+it decodes**.
 
-Universal Downloader is a friendly, lightweight GUI application for downloading videos and HLS streams from a variety of websites (YouTube, Instagram, Pornhub, Hanime, and more). It bundles a PySide6-based interface with powerful backend engines such as `yt-dlp`, `pytubefix`, and `instaloader` to provide a convenient, queue-driven downloader with customizable settings.
+## Why this app exists
 
-Why you might like it
-- Clean, dark-themed GUI for easy queue and download management.
-- Automatic handling of HLS segment downloads and merging when needed.
-- Multiple download strategies (yt-dlp, aria2c, pytubefix) and cookie support for authenticated content.
-- Configurable concurrency, retry logic, and speed limiting.
+Older downloaders saved PornHub/HLS downloads as raw `.ts` (MPEG-TS) files.
+Those files are valid, but Windows Media Player, Movies & TV and many other
+players refuse to open them. UniversalDL fixes that:
 
-Key features
-- Support for YouTube, Instagram, Pornhub (page scraping + HLS), Hanime, and generic URLs handled by `yt-dlp`.
-- Queue with persistence, worker threads, and per-download cancelation.
-- Optional use of `aria2c` and `ffmpeg` when available for faster or higher-fidelity downloads.
-- Floating capture button and hotkey to grab the current browser tab URL.
+- downloads through a single yt-dlp pipeline, with a Hanime path and a PornHub
+  page fallback;
+- for YouTube, probes the available formats **without browser cookies** and
+  downloads the exact 720p/1080p video+audio pair (logged-in accounts often
+  only expose 360p through cookies);
+- re-adding a link replaces the older file instead of reporting it as
+  "already downloaded";
+- remuxes to `.mp4` with `-movflags +faststart` (stream copy, no quality loss);
+- decodes the first seconds with ffmpeg to prove the file plays;
+- repairs a broken MP4 instead of deleting data, and keeps the original only
+  if conversion truly fails.
 
-Requirements
-- Python 3.8 or later
-- PySide6
-- yt-dlp (recommended)
-- pytubefix (optional fallback for YouTube)
-- instaloader (for Instagram posts/profiles)
-- requests, platformdirs and other standard Python libraries
-- Optional system tools: `ffmpeg`, `aria2c` for advanced download strategies
+## Install
 
-Quick install
-```bash
-python -m pip install --upgrade pip
-pip install PySide6 yt-dlp instaloader requests platformdirs
+Download the latest release:
+
+- **Installer** — per-user install, no administrator rights required.
+- **Portable ZIP** — extract and run `UniversalDL.exe`.
+
+Windows 10/11, 64-bit. No Python, Node.js or separate ffmpeg install is
+needed.
+
+## Features
+
+- Native PySide6 window (QtWebEngine); `--browser` opens the same UI in your
+  normal browser.
+- Queue with pause/resume, cancel, progress, speed, ETA and size.
+- History (last 200) with **Play** and **Show in folder**.
+- Live logs with level filter, copy and clear.
+- Capture the current browser tab with one click or a hotkey
+  (`ctrl+alt+d` by default). Works with Chrome, Firefox, Edge, Brave, Opera,
+  Vivaldi and other Chromium browsers.
+- Cookies from your browser, or an exported `cookies.txt` when automatic
+  extraction fails (common with new Chrome versions).
+- Quality cap and H.264/AAC preference for maximum compatibility.
+- Optional adult sources (Hanime, PornHub), **off by default** and gated
+  behind an 18+ confirmation.
+- No telemetry, no account, no ads.
+
+## Where your data lives
+
+| Item | Location |
+|---|---|
+| Settings | `%LOCALAPPDATA%\UniversalDL\config.json` |
+| History | `%LOCALAPPDATA%\UniversalDL\history.json` |
+| Queue backup | `%LOCALAPPDATA%\UniversalDL\queue_backup.json` |
+| Logs | `%LOCALAPPDATA%\UniversalDL\universaldl.log` |
+| Downloads | `Downloads\UniversalDL` by default (changeable) |
+
+Portable mode: create an empty `portable.txt` next to `UniversalDL.exe` and
+all data stays in the app folder.
+
+Uninstalling keeps your settings and history. Delete
+`%LOCALAPPDATA%\UniversalDL` to reset everything.
+
+## Adult sources (18+)
+
+Hanime and PornHub support is disabled on first run. Enabling it in Settings
+asks you to confirm that you are at least 18 years old. The choice is stored
+locally. See `ADULT_CONTENT.txt`.
+
+## Privacy and security
+
+- The local UI server binds to `127.0.0.1` only.
+- Each run creates a random session token, delivered once through the launch
+  URL and stored in a `SameSite=Strict`, `HttpOnly` cookie. API calls without
+  it are rejected.
+- File-open endpoints only accept paths inside the download folder.
+- No analytics, no telemetry, no remote code loading.
+
+See `PRIVACY.md` and `SECURITY.md`.
+
+## Run from source (development)
+
+```powershell
+D:\python\.venv\Scripts\python.exe -m pip install -r requirements.txt
+D:\python\.venv\Scripts\python.exe UniversalDL.py
 ```
-If you prefer a single file with pinned dependencies, I can generate a `requirements.txt` for you.
 
-Run the app
-```bash
-python UniversalDL.py
+Add `--browser` to open the UI in your default browser instead of the desktop window.
+
+The development checkout uses `ffmpeg\bin\ffmpeg.exe`,
+`ffmpeg\bin\ffprobe.exe` and `js\qjs.exe`. If they are missing:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/fetch_ffmpeg.ps1
+powershell -ExecutionPolicy Bypass -File scripts/fetch_qjs.ps1
 ```
-The GUI will open. Paste a URL and press Enter or click "ADD URL", or use "Capture URL" / the floating button to grab the current browser tab.
 
-Configuration
-- Settings are stored in a `config.json` next to the application (created automatically).
-- Change output folder, max concurrent downloads, default quality, browser-for-cookies, hotkey, speed limit, and concurrent segment count from the Settings dialog.
-- When `queue_persistence` is enabled, pending items are stored in `queue_backup.json` in the output folder.
+## Build the release
 
-Troubleshooting tips
-- Missing libraries: The app will warn in the console if `yt-dlp`, `pytubefix`, or `instaloader` are not installed. Install the missing package(s) to enable full functionality.
-- ffmpeg/aria2c absent: Downloads will fall back to single-stream MP4 or alternate methods; installing those tools improves merging and segmented downloads.
-- Browser capture not working: The floating capture tool uses keyboard automation and OS window activation — ensure the app has the required permissions and your browser is a supported one (Firefox, Chrome, Edge, Brave, etc.).
-- Check detailed runtime messages in the GUI via "VIEW LOGS" or view the console where you launched the app.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/fetch_ffmpeg.ps1
+powershell -ExecutionPolicy Bypass -File scripts/fetch_qjs.ps1
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
 
-Files in this folder
-- `UniversalDL.py` — main application source code (GUI + download logic)
-- `config.json` — saved settings (created at runtime)
-- `queue_backup.json` — saved pending queue when persistence is enabled
+Outputs:
 
-Development notes
-- The app uses `yt-dlp` for most generic downloads and falls back to `pytubefix` for an alternate YouTube download path. Instagram downloads use `instaloader`. HLS streams are fetched and reassembled when needed.
-- The downloader tries several strategies (aria2c, impersonation, different client args) to maximize success when sites present challenges.
+- `dist\UniversalDL\UniversalDL.exe` — portable app folder;
+- `release\UniversalDL-2.1.5-portable.zip`;
+- `release\UniversalDL-2.1.5-setup.exe` (requires Inno Setup 6);
+- `release\SHA256SUMS.txt`.
 
-License & responsibility
-This repository provides tooling to download online content. You are responsible for ensuring compliance with site terms of service, copyright, and local laws. No explicit license is included — add a `LICENSE` file to state usage terms.
+The build uses a **one-folder** PyInstaller layout so Qt and FFmpeg DLLs stay
+replaceable (LGPL compliance). It does not bundle `config.json`, history or
+logs.
 
-Want more?
-- I can create a `requirements.txt`, an English README with examples, or a short user guide with screenshots. Tell me which you prefer.
+## Project layout
 
+```
+UniversalDL.py          launcher (single instance, Qt or browser mode)
+app/                    config, API, manager, downloader, ffmpeg helpers,
+                        hotkey, capture, shell
+ui/                     HTML/CSS/JS interface
+ffmpeg/bin/             LGPL ffmpeg.exe + ffprobe.exe + DLLs (not in git)
+js/                     bundled QuickJS runtime for YouTube (not in git)
+assets/                 app icon
+installer/              Inno Setup script
+packaging/              Windows version info for the executable
+scripts/                fetch_ffmpeg.ps1, fetch_qjs.ps1, prune_build.ps1
+```
+
+## Troubleshooting
+
+- **A site stopped working** — update the app; yt-dlp fixes site changes
+  almost weekly. YouTube works without Node.js because QuickJS is bundled.
+- **Instagram stories say "log in"** — stories always need cookies from a
+  logged-in browser. Pick that browser in Settings → Cookies from browser (or
+  select a `cookies.txt`); the app reads the story data from the story page
+  itself, so it works with a valid session.
+- **YouTube asks for a PO token / bot check** — select the browser you are
+  logged into, or export `cookies.txt` and pick it in Settings.
+- **Chrome cookies fail with DPAPI** — export `cookies.txt` with a browser
+  extension, or use Firefox in Settings.
+- **`ffprobe not found`** — older builds shipped only `ffmpeg.exe`. Current
+  builds bundle both in `ffmpeg\bin`.
+- **SmartScreen warning** — compare the SHA-256 checksum from the release
+  page. Signed builds are planned.
+- **Video does not play** — check the log; the app already verifies decoding
+  and keeps a repaired copy instead of deleting data.
+
+## License
+
+UniversalDL is proprietary software. See `LICENSE.txt`. Third-party
+components and their licenses are listed in `THIRD_PARTY_NOTICES.txt`.
+The bundled FFmpeg and Qt libraries are LGPL and remain replaceable.

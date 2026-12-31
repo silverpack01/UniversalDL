@@ -1,0 +1,14 @@
+# Core dependencies
+yt-dlp>=2025.12.0
+Flask>=3.0
+requests>=2.31
+platformdirs>=4.0
+PySide6>=6.6
+
+# Browser URL capture + global hotkey
+pyperclip>=1.8
+keyboard>=0.13
+uiautomation>=2.0
+
+# Better site compatibility (recommended, optional)
+curl_cffi>=0.7

@@ -1,0 +1,18 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local settings, history, logs and queue backups (user-specific runtime data)
+*.log
+config.json
+history.json
+queue_backup.json
+
+# Downloaded build dependencies (fetched by scripts/fetch_ffmpeg.ps1 and fetch_qjs.ps1)
+ffmpeg/bin/
+js/qjs.exe
+
+# Build output and release artifacts
+build/
+dist/
+release/

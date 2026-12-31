@@ -1,0 +1,12 @@
+UniversalDL includes optional support for adult websites (Hanime and PornHub).
+
+- The feature is OFF by default.
+- To enable it you must confirm that you are at least 18 years old (or the age
+  of majority in your jurisdiction).
+- Adult content is not suitable for minors. Do not enable this feature on a
+  shared or family computer.
+- You are responsible for the content you access and for complying with the
+  law and the website's terms.
+- The developer does not host, produce or distribute adult content.
+
+If you are under 18, leave the feature disabled.

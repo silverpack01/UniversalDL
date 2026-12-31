@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>UniversalDL</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M32 14v22m0 0 9-9m-9 9-9-9M18 48h28' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- icon sprite -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4.5 20h15"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.2c.6 0 1.2.25 1.7.7l1.2 1.1c.5.45 1.1.7 1.7.7H18a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 18.5H6A2.5 2.5 0 0 1 3.5 16z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M4.4 7.8l1.7 1M17.9 15.2l1.7 1M4.4 16.2l1.7-1M17.9 8.8l1.7-1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 12h9.4l.8-12M10 11v4.5M14 11v4.5"/></symbol>
+    <symbol id="i-capture" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 12h8"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.4 7M14 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.2-1.3"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 5v14M16 5v14M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4z"/><path d="M12 9.5v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v4.5A1.5 1.5 0 0 1 16.5 20H6a1.5 1.5 0 0 1-1.5-1.5V8.5A1.5 1.5 0 0 1 6 7h4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.5"/><path d="M7 7.5h.1M7 16.5h.1"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><svg class="icon"><use href="#i-download"></use></svg></div>
+        <div class="brand-text">
+          <h1>Universal<span class="accent-red">DL</span></h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">Starting…</span>
+        </div>
+        <button class="icon-btn" id="btnRefresh" title="Refresh now">
+          <svg class="icon"><use href="#i-refresh"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="banner" id="warningBanner" hidden>
+      <svg class="icon"><use href="#i-alert"></use></svg>
+      <div class="banner-text" id="warningText"></div>
+      <button class="icon-btn" id="btnDismissWarnings" title="Dismiss">
+        <svg class="icon"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+
+    <section class="stats">
+      <article class="stat stat-queue">
+        <span class="stat-label">Queue</span>
+        <strong class="stat-value" id="statQueue">0</strong>
+        <span class="stat-hint">waiting links</span>
+      </article>
+      <article class="stat stat-active">
+        <span class="stat-label">Active</span>
+        <strong class="stat-value" id="statActive">0</strong>
+        <span class="stat-hint">downloading now</span>
+      </article>
+      <article class="stat stat-done">
+        <span class="stat-label">Done</span>
+        <strong class="stat-value" id="statDone">0</strong>
+        <span class="stat-hint">this session</span>
+      </article>
+      <article class="stat stat-error">
+        <span class="stat-label">Errors</span>
+        <strong class="stat-value" id="statErrors">0</strong>
+        <span class="stat-hint">this session</span>
+      </article>
+    </section>
+
+    <main class="workspace">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="active">
+          <svg class="icon"><use href="#i-download"></use></svg>
+          <span>Active</span><em class="count" id="badgeActive">0</em>
+        </button>
+        <button class="tab" data-tab="queue">
+          <svg class="icon"><use href="#i-clock"></use></svg>
+          <span>Queue</span><em class="count" id="badgeQueue">0</em>
+        </button>
+        <button class="tab" data-tab="history">
+          <svg class="icon"><use href="#i-check"></use></svg>
+          <span>History</span>
+        </button>
+      </nav>
+
+      <div class="panes">
+        <section class="pane active" id="pane-active">
+          <div class="pane-head">
+            <div>
+              <h2>Active downloads</h2>
+            </div>
+            <button class="btn btn-danger-ghost" id="btnCancelAll">
+              <svg class="icon"><use href="#i-x"></use></svg> Cancel all
+            </button>
+          </div>
+          <div class="list" id="activeList"></div>
+          <div class="empty" id="emptyActive">
+            <svg class="icon"><use href="#i-film"></use></svg>
+            <strong>Nothing is downloading</strong>
+            <span>Paste a link below or capture the current browser tab.</span>
+          </div>
+        </section>
+
+        <section class="pane" id="pane-queue">
+          <div class="pane-head">
+            <div>
+              <h2>Pending queue</h2>
+              <p>Links waiting for a free download slot.</p>
+            </div>
+            <button class="btn btn-secondary" id="btnClearQueue">
+              <svg class="icon"><use href="#i-trash"></use></svg> Clear queue
+            </button>
+          </div>
+          <div class="list" id="queueList"></div>
+          <div class="empty" id="emptyQueue">
+            <svg class="icon"><use href="#i-clock"></use></svg>
+            <strong>The queue is empty</strong>
+            <span>Everything you add shows up here first.</span>
+          </div>
+        </section>
+
+        <section class="pane" id="pane-history">
+          <div class="pane-head">
+            <div>
+              <h2>History</h2>
+              <p>The last 200 downloads, ready to play or reveal.</p>
+            </div>
+            <button class="btn btn-secondary" id="btnClearHistory">
+              <svg class="icon"><use href="#i-trash"></use></svg> Clear history
+            </button>
+          </div>
+          <div class="list" id="historyList"></div>
+          <div class="empty" id="emptyHistory">
+            <svg class="icon"><use href="#i-check"></use></svg>
+            <strong>No history yet</strong>
+            <span>Finished downloads will be listed here.</span>
+          </div>
+        </section>
+
+        <section class="pane" id="pane-logs">
+          <div class="pane-head logs-head">
+            <div>
+              <h2>System logs</h2>
+              <p>Full downloader output, useful when a site misbehaves.</p>
+            </div>
+            <div class="log-tools">
+              <label class="field-inline">
+                <span>Level</span>
+                <select id="logFilter">
+                  <option value="ALL">All</option>
+                  <option value="INFO">Info</option>
+                  <option value="WARN">Warn</option>
+                  <option value="ERROR">Error</option>
+                  <option value="DEBUG">Debug</option>
+                </select>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="chkAutoScroll" checked>
+                <span>Auto-scroll</span>
+              </label>
+              <button class="btn btn-secondary btn-sm" id="btnCopyLogs">Copy</button>
+              <button class="btn btn-secondary btn-sm" id="btnClearLogs">Clear</button>
+            </div>
+          </div>
+          <div class="terminal" id="terminal"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="composer">
+      <div class="input-row">
+        <div class="input-wrap">
+          <svg class="icon input-icon"><use href="#i-link"></use></svg>
+          <input id="urlInput" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Paste a video link (YouTube, Instagram, adult sites, direct MP4/HLS…) and press Enter">
+          <button class="icon-btn input-clear" id="btnClearInput" title="Clear">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+        <button class="btn btn-primary" id="btnAdd">
+          <svg class="icon"><use href="#i-plus"></use></svg> Add download
+        </button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-warning" id="btnPause">
+          <svg class="icon"><use href="#i-pause"></use></svg> Pause all
+        </button>
+        <button class="btn btn-accent" id="btnCapture">
+          <svg class="icon"><use href="#i-capture"></use></svg> Capture browser
+          <span class="kbd" id="hotkeyLabel">CTRL+ALT+D</span>
+        </button>
+        <button class="btn btn-secondary" id="btnPaste">
+          <svg class="icon"><use href="#i-link"></use></svg> Paste
+        </button>
+        <span class="spacer"></span>
+        <button class="btn btn-secondary" id="btnOpenFolder">
+          <svg class="icon"><use href="#i-folder"></use></svg> Open folder
+        </button>
+        <button class="btn btn-secondary" id="btnSettings">
+          <svg class="icon"><use href="#i-settings"></use></svg> Settings
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card">
+      <header class="modal-head">
+        <div>
+          <h3>Settings</h3>
+          <p>Changes are saved instantly to config.json.</p>
+        </div>
+        <button class="icon-btn" id="btnCloseSettings" title="Close">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <section class="settings-section">
+          <h4>Downloading</h4>
+          <div class="form-group">
+            <label for="settingOutputDir">Output folder</label>
+            <div class="input-with-action">
+              <input id="settingOutputDir" type="text" spellcheck="false">
+              <button class="btn btn-secondary btn-sm" id="btnBrowseFolder">Browse…</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="settingQuality">Maximum quality</label>
+              <select id="settingQuality">
+                <option value="2160">2160p (4K)</option>
+                <option value="1440">1440p (2K)</option>
+                <option value="1080">1080p (Full HD)</option>
+                <option value="720">720p (HD)</option>
+                <option value="480">480p (SD)</option>
+                <option value="360">360p (small)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="settingMaxConcurrent">Simultaneous downloads</label>
+              <input id="settingMaxConcurrent" type="number" min="1" max="8" step="1">
+            </div>
+            <div class="form-group">
+              <label for="settingSegments">Parallel fragments</label>
+              <input id="settingSegments" type="number" min="1" max="16" step="1">
+            </div>
+            <div class="form-group">
+              <label for="settingSpeedLimit">Speed limit</label>
+              <input id="settingSpeedLimit" type="text" placeholder="e.g. 5M or 500K (empty = unlimited)">
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h4>Site access</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="settingBrowser">Cookies from browser</label>
+              <select id="settingBrowser">
+                <option value="firefox">Firefox</option>
+                <option value="chrome">Chrome</option>
+                <option value="edge">Edge</option>
+                <option value="brave">Brave</option>
+                <option value="opera">Opera</option>
+                <option value="chromium">Chromium</option>
+                <option value="vivaldi">Vivaldi</option>
+                <option value="whale">Whale</option>
+                <option value="">None (no cookies)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="settingHotkey">Global capture hotkey</label>
+              <input id="settingHotkey" type="text" placeholder="ctrl+alt+d">
+              <span class="hint small">Include a normal key, e.g. ctrl+alt+d. Leave empty to disable.</span>
+            </div>
+            <div class="form-group full">
+              <label for="settingCookiesFile">cookies.txt file (optional, works for every browser)</label>
+              <div class="input-with-action">
+                <input id="settingCookiesFile" type="text" spellcheck="false"
+                       placeholder="Netscape cookies.txt exported from your browser">
+                <button class="btn btn-secondary btn-sm" id="btnBrowseCookies">Browse…</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint">
+            Cookies let the downloader open age-restricted, private or login-only videos.
+            New Chrome versions encrypt their cookie database, so automatic Chrome cookies
+            can fail. In that case export a <code>cookies.txt</code> with a browser extension
+            and pick it above — it works for Chrome, Firefox, Edge and every other browser.
+          </p>
+        </section>
+
+        <section class="settings-section">
+          <h4>Behaviour</h4>
+          <div class="checks">
+            <label class="check">
+              <input type="checkbox" id="settingEnableAdult">
+              <span>Enable adult sites (PornHub, Hanime, xvideos, xhamster and more) - 18+</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="settingQueuePersistence">
+              <span>Keep the pending queue after closing</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="settingPreferH264">
+              <span>Prefer H.264/AAC (best compatibility)</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="settingKeepOriginal">
+              <span>Keep the original file after MP4 conversion</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="settingAutoplay">
+              <span>Open the video when it finishes</span>
+            </label>
+          </div>
+        </section>
+
+        <p class="settings-warning" id="settingsWarnings" hidden></p>
+      </div>
+
+      <footer class="modal-foot">
+        <span class="save-state" id="settingsState"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-secondary" id="btnCancelSettings">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveSettings">Save settings</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+UniversalDL — Third-Party Notices
+Version 2.1.5
+
+UniversalDL is proprietary software, but it bundles or depends on the
+following open-source components. Their licenses apply to those components.
+
+-------------------------------------------------------------------------------
+FFmpeg and FFprobe (n9.0.2, LGPL-3.0)
+-------------------------------------------------------------------------------
+Files: _internal\ffmpeg\bin\ffmpeg.exe, ffprobe.exe and the DLLs in the same
+folder.
+Build: BtbN FFmpeg-Builds, win64-lgpl-shared.
+License: GNU Lesser General Public License v3.0. The full text is in
+_internal\ffmpeg\LICENSE.txt.
+Source: https://ffmpeg.org/download.html
+Build source: https://github.com/BtbN/FFmpeg-Builds
+
+The FFmpeg executables and DLLs are separate files. You may replace them with
+compatible versions of your own. UniversalDL only calls the executables; it
+does not link them into UniversalDL.exe.
+
+-------------------------------------------------------------------------------
+QuickJS-ng (0.18.0, MIT)
+-------------------------------------------------------------------------------
+File: _internal\js\qjs.exe
+License: MIT
+Source: https://github.com/quickjs-ng/quickjs
+
+QuickJS is a separate executable used by yt-dlp to solve YouTube's JavaScript
+challenges. It can be replaced with a compatible build. The MIT license text is
+available at https://github.com/quickjs-ng/quickjs/blob/master/LICENSE
+
+-------------------------------------------------------------------------------
+Qt / PySide6 (6.11.0, LGPL-3.0)
+-------------------------------------------------------------------------------
+Files: _internal\PySide6\*.dll and related Qt plugins.
+License: GNU Lesser General Public License v3.0 (alternative commercial
+license available from The Qt Company).
+Source: https://code.qt.io/cgit/pyside/pyside-setup.git/
+Qt source: https://code.qt.io/cgit/qt/
+
+The Qt libraries are separate DLLs and can be replaced with compatible
+versions. UniversalDL does not modify Qt.
+
+-------------------------------------------------------------------------------
+yt-dlp (2026.08.19, Unlicense)
+-------------------------------------------------------------------------------
+https://github.com/yt-dlp/yt-dlp
+
+-------------------------------------------------------------------------------
+Flask (3.1.2, BSD-3-Clause) and Werkzeug (BSD-3-Clause)
+-------------------------------------------------------------------------------
+https://flask.palletsprojects.com/
+https://werkzeug.palletsprojects.com/
+
+-------------------------------------------------------------------------------
+requests (2.33.1, Apache-2.0)
+https://requests.readthedocs.io/
+
+-------------------------------------------------------------------------------
+urllib3 (Apache-2.0), certifi (MPL-2.0), charset-normalizer (MIT),
+idna (BSD-3-Clause)
+https://urllib3.readthedocs.io/  https://certifi.io/
+
+-------------------------------------------------------------------------------
+platformdirs (4.9.6, MIT)
+https://github.com/platformdirs/platformdirs
+
+-------------------------------------------------------------------------------
+pyperclip (1.11.0, BSD-3-Clause)
+https://github.com/asweigart/pyperclip
+
+-------------------------------------------------------------------------------
+keyboard (0.13.5, MIT)
+https://github.com/boppreh/keyboard
+
+-------------------------------------------------------------------------------
+uiautomation (2.0.29, Apache-2.0)
+https://github.com/yinkaisheng/Python-UIAutomation-for-Windows
+
+-------------------------------------------------------------------------------
+curl_cffi (0.13.0, MIT)
+https://github.com/lexiforest/curl_cffi
+
+-------------------------------------------------------------------------------
+Python runtime (3.12, PSF License)
+https://www.python.org/
+
+-------------------------------------------------------------------------------
+Notes
+-------------------------------------------------------------------------------
+- Node.js is not required. The bundled QuickJS runtime handles YouTube's
+  JavaScript challenges; if Node.js, Deno or Bun is installed, yt-dlp may use
+  that instead.
+- No GPL-only FFmpeg components (for example libx264) are required by this
+  build. All video processing is stream copy or decode-only.
+- Full license texts are available from the upstream projects linked above.

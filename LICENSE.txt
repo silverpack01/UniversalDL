@@ -1,0 +1,63 @@
+UniversalDL — End User License Agreement (EULA)
+Version 2.1.5
+Copyright (c) 2026 UniversalDL. All rights reserved.
+
+This is a proprietary, closed-source application. It is licensed, not sold.
+
+1. LICENSE GRANT
+   Subject to this agreement, you receive a personal, non-exclusive,
+   non-transferable, revocable license to install and use one copy of
+   UniversalDL on devices that you own or control, for personal use.
+
+2. RESTRICTIONS
+   You may not:
+   - copy, sell, rent, sublicense, publish or distribute the application
+     without written permission;
+   - reverse engineer, decompile or disassemble the application, except where
+     applicable law expressly allows it;
+   - remove or alter copyright, license or attribution notices;
+   - use the application to break the law or to infringe the rights of others.
+
+3. THIRD-PARTY COMPONENTS
+   UniversalDL includes third-party components that are distributed under
+   their own licenses. See THIRD_PARTY_NOTICES.txt. Those licenses continue to
+   apply and, where they conflict with this EULA, the third-party license
+   controls for that component. In particular, the bundled FFmpeg and Qt
+   libraries are licensed under the GNU LGPL and may be replaced with
+   compatible versions.
+
+4. YOUR RESPONSIBILITY
+   You are responsible for the content you download and for complying with
+   the terms of service of the websites you use, as well as copyright and
+   other laws that apply to you. UniversalDL does not grant you any rights to
+   third-party content.
+
+5. ADULT CONTENT
+   Adult sources are disabled by default and require an 18+ confirmation.
+   You must be at least 18 years old (or the age of majority in your
+   jurisdiction) to enable them. You are responsible for the content you
+   access and for keeping it away from minors.
+
+6. NO WARRANTY
+   THE APPLICATION IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+   The author does not warrant that the application will work with every
+   website or that downloads will always succeed.
+
+7. LIMITATION OF LIABILITY
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHOR SHALL NOT BE LIABLE FOR
+   ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR
+   FOR ANY LOSS OF DATA, PROFITS OR GOODWILL, ARISING FROM OR RELATED TO THE
+   USE OF THE APPLICATION. THE TOTAL LIABILITY SHALL NOT EXCEED THE AMOUNT
+   YOU PAID FOR THE APPLICATION (IF ANY).
+
+8. TERMINATION
+   This license ends automatically if you breach these terms. On termination
+   you must stop using and remove the application.
+
+9. CONTACT
+   support@universaldl.app
+
+This document is a practical template, not legal advice. Have a qualified
+lawyer review it before a commercial launch.
